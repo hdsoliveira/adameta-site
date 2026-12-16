@@ -247,7 +247,10 @@
   let steps = [], from = null, held = false, pressing = false;
   const hint = stage.querySelector(".hint");
   if (still) hint.textContent = "Use the buttons to compare slow and fast loading.";
-  else if (matchMedia("(hover: none)").matches) hint.textContent = "Slide a finger sideways over the structure, slowly, then quickly.";
+  else if (matchMedia("(hover: none)").matches) {
+    hint.textContent = "Touch and hold the structure, then drag: slowly, then quickly.";
+    meter.firstElementChild.textContent = "Your finger: slow";
+  }
 
   function labels() {
     const fast = s > 0.5;
@@ -301,22 +304,15 @@
     if (!frame) { last = performance.now(); frame = requestAnimationFrame(tick); }
   };
 
-  function press(e) {
-    if (still) return;
-    // One finger also scrolls the page, so on touch only a sideways slide loads the structure.
-    const touch = e.pointerType === "touch";
-    if (touch && (e.type === "pointerdown" || !from || Math.abs(e.clientX - from[0]) <= Math.abs(e.clientY - from[1]))) {
-      from = [e.clientX, e.clientY];
-      return;
-    }
+  function load(x, y, touch) {
     pressing = true;
     const box = canvas.getBoundingClientRect();
-    if (from) steps.push([performance.now(), Math.hypot(e.clientX - from[0], e.clientY - from[1])]);
-    from = [e.clientX, e.clientY];
+    if (from) steps.push([performance.now(), Math.hypot(x - from[0], y - from[1])]);
+    from = [x, y];
     demo = null;
     held = false;
     detail.setAttribute("aria-live", "off");
-    goal = touch ? 0.8 : clamp(((e.clientY - box.top) / box.height) * 1.6, 0.35, 1);   // lower presses harder
+    goal = touch ? 0.8 : clamp(((y - box.top) / box.height) * 1.6, 0.35, 1);   // lower presses harder
     run();
   }
   function release() {
@@ -326,10 +322,36 @@
     goal = 0;
     run();
   }
-  canvas.addEventListener("pointermove", press);
-  canvas.addEventListener("pointerdown", press);
-  canvas.addEventListener("pointerleave", release);
-  canvas.addEventListener("pointercancel", release);
+  // Mouse: moving over the structure is enough.
+  const hover = (e) => { if (!still && e.pointerType === "mouse") load(e.clientX, e.clientY); };
+  const leave = (e) => { if (e.pointerType === "mouse") release(); };
+  canvas.addEventListener("pointermove", hover);
+  canvas.addEventListener("pointerdown", hover);
+  canvas.addEventListener("pointerleave", leave);
+  canvas.addEventListener("pointercancel", leave);
+
+  // Touch: hold first, then drag. Until the hold completes, the finger scrolls the page as usual.
+  const PRESS = 300, SLOP = 10;           // ms to hold; px the finger may wander meanwhile
+  let timer = 0, origin = null, holding = false;
+  const lift = () => { clearTimeout(timer); origin = null; holding = false; release(); };
+  canvas.addEventListener("touchstart", (e) => {
+    lift();
+    if (still || e.touches.length > 1) return;
+    origin = [e.touches[0].clientX, e.touches[0].clientY];
+    timer = setTimeout(() => { holding = true; load(...origin, true); }, PRESS);
+  }, { passive: true });
+  canvas.addEventListener("touchmove", (e) => {
+    const { clientX: x, clientY: y } = e.touches[0];
+    if (!holding) {
+      if (origin && Math.hypot(x - origin[0], y - origin[1]) > SLOP) clearTimeout(timer);
+      return;
+    }
+    e.preventDefault();                   // the drag loads the structure instead of scrolling
+    load(x, y, true);
+  }, { passive: false });
+  canvas.addEventListener("touchend", lift);
+  canvas.addEventListener("touchcancel", lift);
+  canvas.addEventListener("contextmenu", (e) => { if (origin) e.preventDefault(); });   // no long-press menu
 
   // anchors stop just below the sticky header, whatever its height
   function padding() {

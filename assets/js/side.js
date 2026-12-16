@@ -16,7 +16,7 @@
   // cell outlines that glow for a moment, in the colours of the headline gradient
   const LIGHT = ["49,87,200", "130,71,184", "217,84,106"], DARK = ["127,156,255", "185,138,230", "255,125,146"];
   const GLOW = 2400, EVERY = 170;     // ms each outline stays lit, and between new ones
-  let lit = [], next = 0;
+  let lit = [], next = 0, pause = null;
 
   function cell(x, y, row, col, t) {
     const w = 0.55 * Math.sin(row * 0.42 + col * 0.55 - t * 0.45);   // < 0 hexagonal, > 0 re-entrant
@@ -51,6 +51,7 @@
     strip = Math.min(300, (W - 1000) / 2 + 40);   // no room on narrow screens
     canvas.width = W * ratio;
     canvas.height = H * ratio;
+    if (pause) pause.hidden = strip < 90;      // nothing to pause on narrow screens
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
     draw(last);
   }
@@ -111,7 +112,7 @@
     // WCAG 2.2.2: the background moves for more than 5 seconds, so offer a way to stop it
     const bar = document.querySelector(".foot.base");
     if (bar) {
-      const pause = document.createElement("button");
+      pause = document.createElement("button");
       pause.type = "button";
       pause.className = "pause";
       pause.setAttribute("aria-pressed", "false");
