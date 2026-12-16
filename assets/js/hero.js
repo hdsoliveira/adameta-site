@@ -235,11 +235,10 @@
   const header = document.querySelector("header");
   const buttons = [...document.querySelectorAll("[data-load]")];
   const title = document.getElementById("state-title");
-  const detail = document.getElementById("state-detail");
   const meter = document.querySelector(".meter");
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  const SOFT = 0.4, STIFF = 1.3;          // pointer speed (px/ms): stiffening starts, and is complete
+  const SOFT = 0.3, STIFF = 0.9;          // pointer speed (px/ms): stiffening starts, and is complete
   const WINDOW = 160;                     // speed is averaged over this many ms
   const HOLD = 600;                       // stays stiff this long after slowing down, so it can be seen
 
@@ -248,9 +247,10 @@
   const hint = stage.querySelector(".hint");
   if (still) hint.textContent = "Use the buttons to compare slow and fast loading.";
   else if (matchMedia("(hover: none)").matches) {
-    hint.textContent = "Touch and hold the structure, then drag: slowly, then quickly.";
+    hint.textContent = "Touch and hold the structure, then drag down: slowly, then quickly.";
     meter.firstElementChild.textContent = "Your finger: slow";
   }
+  else if (matchMedia("(max-width: 900px)").matches) hint.textContent = "Click and drag down on the structure: slowly, then quickly.";
 
   function labels() {
     const fast = s > 0.5;
@@ -259,9 +259,6 @@
     shown = fast;
     title.textContent = fast ? "Stiffening" : "No stiffening";
     title.classList.toggle("hot", fast);
-    detail.textContent = fast
-      ? "Above the threshold rate, the particles jam and the structure stiffens, mostly where it deforms most."
-      : "Below the threshold rate, the fluid flows and the structure remains soft.";
   }
   function render(speed = 0) {
     draw(p, s, p * 5000);                 // grains move only as the beam moves
@@ -304,15 +301,18 @@
     if (!frame) { last = performance.now(); frame = requestAnimationFrame(tick); }
   };
 
-  function load(x, y, touch) {
-    pressing = true;
-    const box = canvas.getBoundingClientRect();
-    if (from) steps.push([performance.now(), Math.hypot(x - from[0], y - from[1])]);
+  // Only downward movement loads the structure; moving back up lets it recover, and from rest does nothing.
+  function load(x, y) {
+    const dx = from ? x - from[0] : 0, dy = from ? y - from[1] : 0;
     from = [x, y];
+    if (dy <= 0 && goal === 0) return;
+    pressing = true;
+    if (dy > 0) steps.push([performance.now(), Math.hypot(dx, dy)]);
+    else if (dy < 0) steps = [];
     demo = null;
     held = false;
-    detail.setAttribute("aria-live", "off");
-    goal = touch ? 0.8 : clamp(((y - box.top) / box.height) * 1.6, 0.35, 1);   // lower presses harder
+    title.setAttribute("aria-live", "off");
+    goal = clamp(goal + dy / 90);
     run();
   }
   function release() {
@@ -322,12 +322,23 @@
     goal = 0;
     run();
   }
-  // Mouse: moving over the structure is enough.
-  const hover = (e) => { if (!still && e.pointerType === "mouse") load(e.clientX, e.clientY); };
-  const leave = (e) => { if (e.pointerType === "mouse") release(); };
-  canvas.addEventListener("pointermove", hover);
-  canvas.addEventListener("pointerdown", hover);
-  canvas.addEventListener("pointerleave", leave);
+  // Mouse: on wide screens, moving over the structure is enough; on small ones, click and drag it.
+  const small = matchMedia("(max-width: 900px)");
+  let pressed = null;
+  canvas.addEventListener("pointerdown", (e) => {
+    if (still || e.pointerType !== "mouse" || e.button !== 0) return;
+    if (!small.matches) return load(e.clientX, e.clientY);
+    pressed = e.clientY;
+    canvas.setPointerCapture(e.pointerId);    // the drag may leave the figure
+    load(e.clientX, e.clientY);
+  });
+  canvas.addEventListener("pointermove", (e) => {
+    if (still || e.pointerType !== "mouse" || (small.matches && pressed === null)) return;
+    load(e.clientX, e.clientY);
+  });
+  const leave = (e) => { if (e.pointerType === "mouse") { pressed = null; release(); } };
+  canvas.addEventListener("pointerup", (e) => { if (pressed !== null) leave(e); });
+  canvas.addEventListener("pointerleave", (e) => { if (pressed === null) leave(e); });
   canvas.addEventListener("pointercancel", leave);
 
   // Touch: hold first, then drag. Until the hold completes, the finger scrolls the page as usual.
@@ -338,7 +349,7 @@
     lift();
     if (still || e.touches.length > 1) return;
     origin = [e.touches[0].clientX, e.touches[0].clientY];
-    timer = setTimeout(() => { holding = true; load(...origin, true); }, PRESS);
+    timer = setTimeout(() => { holding = true; load(...origin); }, PRESS);
   }, { passive: true });
   canvas.addEventListener("touchmove", (e) => {
     const { clientX: x, clientY: y } = e.touches[0];
@@ -347,7 +358,7 @@
       return;
     }
     e.preventDefault();                   // the drag loads the structure instead of scrolling
-    load(x, y, true);
+    load(x, y);
   }, { passive: false });
   canvas.addEventListener("touchend", lift);
   canvas.addEventListener("touchcancel", lift);
@@ -363,7 +374,7 @@
 
   buttons.forEach((b) => b.addEventListener("click", () => {
     const fast = b.dataset.load === "1";
-    detail.setAttribute("aria-live", "polite");        // F16: announce the result of a button
+    title.setAttribute("aria-live", "polite");        // F16: announce the result of a button
     held = false;
     if (still) { p = 1; s = fast ? 1 : 0; render(); return; }
     p = goal = s = 0;

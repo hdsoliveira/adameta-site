@@ -11,12 +11,12 @@
 
   const PX = 46, PY = 42;             // cell spacing
   const A = 17, B = 16;               // half width and half height of a cell
-  let W = 0, H = 0, strip = 0, last = 0;
+  let W = 0, H = 0, strip = 0, last = 0, narrow = false, inset = 14;
 
   // cell outlines that glow for a moment, in the colours of the headline gradient
   const LIGHT = ["49,87,200", "130,71,184", "217,84,106"], DARK = ["127,156,255", "185,138,230", "255,125,146"];
   const GLOW = 2400, EVERY = 170;     // ms each outline stays lit, and between new ones
-  let lit = [], next = 0, pause = null;
+  let lit = [], next = 0;
 
   function cell(x, y, row, col, t) {
     const w = 0.55 * Math.sin(row * 0.42 + col * 0.55 - t * 0.45);   // < 0 hexagonal, > 0 re-entrant
@@ -32,8 +32,8 @@
 
   function light(now) {
     lit = lit.filter((c) => now - c.start < GLOW);
-    if (now < next || strip < 90) return;
-    next = now + EVERY * (0.5 + Math.random());
+    if (now < next) return;
+    next = now + EVERY * (narrow ? 4 : 1) * (0.5 + Math.random());
     const drift = scrollY * 0.18;
     lit.push({
       col: Math.floor(Math.pow(Math.random(), 1.4) * Math.ceil(strip / PX)),   // mostly near the edges
@@ -48,17 +48,18 @@
     const ratio = Math.min(devicePixelRatio || 1, 2);
     W = document.documentElement.clientWidth;
     H = innerHeight;
-    strip = Math.min(300, (W - 1000) / 2 + 40);   // no room on narrow screens
+    const room = (W - 1000) / 2 + 40;
+    narrow = room < 90;                       // phones and tablets: one faint column, half off the edge
+    strip = narrow ? PX : Math.min(300, room);
+    inset = narrow ? 2 : 14;
     canvas.width = W * ratio;
     canvas.height = H * ratio;
-    if (pause) pause.hidden = strip < 90;      // nothing to pause on narrow screens
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
     draw(last);
   }
 
   function draw(time) {
     ctx.clearRect(0, 0, W, H);
-    if (strip < 90) return;
     const dark = document.documentElement.dataset.theme === "dark";
     const rgb = dark ? "190,190,210" : "85,85,110";
     const strength = dark ? 0.3 : 0.36;
@@ -68,13 +69,13 @@
     ctx.lineJoin = "round";
 
     for (let col = 0; col * PX < strip; col++) {
-      const fade = Math.pow(1 - (col * PX) / strip, 1.2);      // fades towards the text
+      const fade = narrow ? 0.55 : Math.pow(1 - (col * PX) / strip, 1.2);      // fades towards the text
       ctx.strokeStyle = `rgba(${rgb},${(strength * fade).toFixed(3)})`;
       ctx.beginPath();
       const first = Math.floor(drift / PY) - 1;
       for (let row = first; row * PY - drift < H + PY; row++) {
         const y = row * PY - drift;
-        for (const x of [col * PX + 14, W - col * PX - 14]) cell(x, y, row, col, t);
+        for (const x of [col * PX + inset, W - col * PX - inset]) cell(x, y, row, col, t);
       }
       ctx.stroke();
     }
@@ -83,15 +84,15 @@
     const ratio = canvas.width / W;       // shadows ignore the canvas scale
     ctx.lineWidth = 2.5;
     for (const c of lit) {
-      const x = c.col * PX + 14, age = Math.min(Math.max((time - c.start) / GLOW, 0), 1);
-      const alpha = Math.sin(Math.PI * age) * (dark ? 0.85 : 0.8) * Math.pow(Math.max(1 - (c.col * PX) / strip, 0), 0.8);
+      const x = c.col * PX + inset, age = Math.min(Math.max((time - c.start) / GLOW, 0), 1);
+      const alpha = Math.sin(Math.PI * age) * (dark ? 0.85 : 0.8) * (narrow ? 0.6 : Math.pow(Math.max(1 - (c.col * PX) / strip, 0), 0.8));
       const colour = (dark ? DARK : LIGHT)[c.colour];
       ctx.beginPath();
       cell(c.right ? W - x : x, c.row * PY - drift, c.row, c.col, t);
       // a faint line inside a wide soft halo: out of focus, but easy to see
       ctx.strokeStyle = `rgba(${colour},${(alpha * 0.6).toFixed(3)})`;
       ctx.shadowColor = `rgb(${colour})`;
-      ctx.shadowBlur = 14 * ratio;
+      ctx.shadowBlur = (narrow ? 8 : 14) * ratio;
       ctx.stroke();
       ctx.stroke();                       // twice, to strengthen the halo
     }
@@ -112,7 +113,7 @@
     // WCAG 2.2.2: the background moves for more than 5 seconds, so offer a way to stop it
     const bar = document.querySelector(".foot.base");
     if (bar) {
-      pause = document.createElement("button");
+      const pause = document.createElement("button");
       pause.type = "button";
       pause.className = "pause";
       pause.setAttribute("aria-pressed", "false");

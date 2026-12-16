@@ -86,7 +86,6 @@ button { font: inherit; font-size: .9rem; border: 0; cursor: pointer; color: var
 .state-title { font-size: 1.7rem; font-weight: 600; letter-spacing: -.02em; margin: .5rem 0 .25rem; transition: color .4s; }
 .state-title { color: var(--indigo); }
 .state-title.hot { color: var(--coral); }
-.state-detail { color: var(--grey); margin: 0 auto; padding: 0 1rem; max-width: 40rem; min-height: 3.2em; }
 .note { font-size: .85rem; color: var(--grey); margin: .5rem 0 0; }
 
 .text { max-width: 760px; padding-top: 2.5rem; }
@@ -203,7 +202,6 @@ footer { background: var(--band); padding: 3.25rem 0 1.5rem; font-size: .88rem; 
 .foot.base { display: flex; flex-wrap: wrap; gap: .5rem 1.75rem; margin-top: 2.5rem; padding-top: 1.25rem; border-top: 1px solid var(--line); font-size: .8rem; }
 .base p { margin: 0; }
 .base > a, .base .pause { display: inline-block; padding: .25rem 0; }
-.base .pause[hidden] { display: none; }
 .base p:first-child { flex-basis: 100%; }
 .base a:last-child { margin-left: auto; }
 .base strong { color: var(--ink); letter-spacing: .02em; }
@@ -242,8 +240,7 @@ footer { background: var(--band); padding: 3.25rem 0 1.5rem; font-size: .88rem; 
   .legend { display: none; }
   .hint { font-size: .9rem; }
   .state-title { font-size: 1.45rem; margin-top: 1rem; }
-  .state-detail { font-size: .98rem; line-height: 1.4; }
   #lattice { width: min(100%, (100svh - 432px) * 2.2); min-width: 250px; aspect-ratio: 1040 / 470; }
 }
 @media (max-width: 360px) { nav { gap: .5rem .55rem; font-size: .8rem; } }
-@media (max-height: 500px) { header.wrap { position: relative; } }
+@media (max-height: 500px) { header.wrap { position: relative; top: 0; } }
