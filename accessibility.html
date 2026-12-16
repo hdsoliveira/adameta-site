@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Accessibility | ADAMETA</title>
+  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" href="assets/img/favicon.svg?v=3" type="image/svg+xml">
+  <script>
+    // set the theme before the page is drawn: the visitor's choice, otherwise the system setting
+    (function () {
+      var t; try { t = localStorage.getItem("theme"); } catch (e) {}
+      document.documentElement.dataset.theme = t || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    })();
+  </script>
+  <link rel="stylesheet" href="assets/css/style.css?v=12">
+</head>
+<body id="top">
+<a class="skip" href="#statement">Skip to content</a>
+<header class="wrap">
+  <div class="lockup">
+    <a class="oxford" href="https://eng.ox.ac.uk/" title="Department of Engineering Science"><img class="on-light" src="assets/img/oxford.svg" width="88" height="88" alt="University of Oxford"><img class="on-dark" src="assets/img/oxford-dark.svg" width="88" height="88" alt="University of Oxford"></a>
+    <a class="lab" href="https://radlab-oxford.com/" title="Reconfigurable and Adaptive Designs Lab"><img src="assets/img/radlab.png" width="300" height="248" alt=""><span translate="no">RADLab</span></a>
+  </div>
+  <nav aria-label="Main"><a href="index.html#about">About</a><a href="index.html#news">News</a><a href="index.html#publications">Publications</a><a href="index.html#people">People</a><a href="index.html#contact">Contact</a></nav>
+  <button type="button" class="theme" aria-label="Switch to dark mode">
+    <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.2A8.6 8.6 0 0 1 9.8 3.5a8.6 8.6 0 1 0 10.700 10.700z"/></svg>
+    <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.4M12 19.100v2.400M2.500 12h2.400M19.100 12h2.400M5.300 5.300 7 7M17 17l1.700 1.700M18.700 5.300 17 7M7 17l-1.700 1.700"/></svg>
+  </button>
+</header>
+<main>
+<section id="statement" class="wrap text">
+  <h1>Accessibility statement</h1>
+  <p>This statement applies to the ADAMETA project website. We want as many people as possible to be able to use it.</p>
+  <h2>What the site offers</h2>
+  <p>You can skip to the main content, operate the controls with a keyboard, and switch between light and dark themes. The loading-rate buttons do the same job as moving a pointer over the illustration. The illustration and images have text descriptions. Motion is reduced if your device asks for it.</p>
+  <h2>Status and known limitations</h2>
+  <p>The site has not yet had a formal accessibility audit against the Web Content Accessibility Guidelines (WCAG) 2.2, and has not been tested with screen readers. We therefore do not claim full compliance.</p>
+  <h2>Report a problem</h2>
+  <p>If you cannot access something on this site, or need it in another format, email <a href="mailto:hugo.oliveira@eng.ox.ac.uk">hugo.oliveira@eng.ox.ac.uk</a>.</p>
+  <p>Prepared on 16 December 2026.</p>
+  <p><a href="index.html">Back to the home page</a></p>
+</section>
+</main>
+<script src="assets/js/nav.js?v=12"></script>
+</body>
+</html>
