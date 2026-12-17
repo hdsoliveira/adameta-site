@@ -31,8 +31,8 @@ h3 { font-size: 1.4rem; line-height: 1.2; letter-spacing: -.022em; margin: 0 0 .
 header.wrap { position: sticky; top: 0; z-index: 5; width: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 0 1.5rem;
   padding: 0 max(1.25rem, (100% - 1120px) / 2); }
 /* The bar stays; its lower edge fades like smoke, so content dissolves as it passes under. */
-header.wrap::before { content: ""; position: absolute; inset: 0 0 -10px 0; z-index: -1; pointer-events: none; background: var(--bg);
-  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 10px), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - 10px), transparent); }
+header.wrap::before { content: ""; position: absolute; inset: 0 0 -28px 0; z-index: -1; pointer-events: none; background: var(--bg);
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 36px), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - 36px), transparent); }
 .lockup { display: flex; align-items: center; gap: 1.5rem; padding: 0 0 .75rem; }   /* the Oxford square touches the top edge */
 .lockup a { text-decoration: none; color: var(--ink); transition: opacity .2s; }
 .lockup a:hover { opacity: .72; }
